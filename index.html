@@ -232,14 +232,17 @@
             Show Box with Nexus
           </button>
         </div>
-
-        <div id="nexusMapPanel" class="nexus-map-panel hidden">
+	<div id="nexusMapPanel" class="nexus-map-panel hidden">
           <div class="nexus-map-header">
             <div class="nexus-legend">
               <span class="legend-item"><span class="legend-swatch swatch-red"></span>Uploaded Box(es)</span>
               <span class="legend-item"><span class="legend-swatch swatch-yellow"></span>Long-Axis Extensions &amp; Nexus</span>
             </div>
-            <span id="nexusDistanceReadout" class="nexus-distance"></span>
+            <div class="nexus-map-actions">
+              <span id="nexusDistanceReadout" class="nexus-distance"></span>
+              <button type="button" class="btn-secondary" id="copyMapBtn">Copy Map PNG</button>
+              <button type="button" class="btn-secondary" id="saveMapBtn">Save Map PNG</button>
+            </div>
           </div>
           <div id="nexusMap" class="nexus-map"></div>
         </div>
@@ -252,6 +255,7 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
   ></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

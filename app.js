@@ -76,6 +76,9 @@ const copyGeoJson1Btn = document.getElementById('copyGeoJson1');
 const copyGeoJson2Btn = document.getElementById('copyGeoJson2');
 const copyBothGeoJsonBtn = document.getElementById('copyBothGeoJson');
 
+const copyMapBtn = document.getElementById('copyMapBtn');
+const saveMapBtn = document.getElementById('saveMapBtn');
+
 const uploadBoxBtn = document.getElementById('uploadBoxBtn');
 const togglePasteBtn = document.getElementById('togglePasteBtn');
 const geoJsonFileInput = document.getElementById('geoJsonFileInput');
@@ -784,7 +787,7 @@ function renderNexusMap() {
 
   nexusMapPanel.classList.remove('hidden');
 
-  if (!state.map) {
+  /*if (!state.map) {
     const satelliteLayer = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
@@ -796,6 +799,34 @@ function renderNexusMap() {
 
     state.map = L.map('nexusMap', {
       layers: [satelliteLayer],
+    });
+
+    L.control.layers({ Satellite: satelliteLayer, Street: osmLayer }).addTo(state.map);
+    state.mapLayerGroup = L.layerGroup().addTo(state.map);
+  }*/
+  if (!state.map) {
+    const combinedAttribution = 'Tiles &copy; Esri | &copy; OpenStreetMap contributors';
+
+    const satelliteLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: combinedAttribution,
+        maxZoom: 19,
+        crossOrigin: true,
+      }
+    );
+    const osmLayer = L.tileLayer(
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {
+        attribution: combinedAttribution,
+        maxZoom: 19,
+        crossOrigin: true,
+      }
+    );
+
+    state.map = L.map('nexusMap', {
+      layers: [satelliteLayer],
+      preferCanvas: true,
     });
 
     L.control.layers({ Satellite: satelliteLayer, Street: osmLayer }).addTo(state.map);
@@ -1231,6 +1262,64 @@ copyBothGeoJsonBtn.addEventListener('click', () => {
     'Copied FeatureCollection!'
   );
 });
+
+
+async function captureMapCanvas() {
+  const mapEl = document.getElementById('nexusMap');
+  return html2canvas(mapEl, {
+    useCORS: true,
+    allowTaint: false,
+    backgroundColor: '#0b1220',
+    scale: 2, // 2x resolution for crisp figures
+    // Hide zoom & layer controls, keep the bottom-right attribution footer
+    ignoreElements: (el) => el.classList && el.classList.contains('leaflet-top'),
+  });
+}
+
+copyMapBtn.addEventListener('click', async () => {
+  const originalText = copyMapBtn.textContent;
+  copyMapBtn.disabled = true;
+  copyMapBtn.textContent = 'Capturing...';
+
+  try {
+    const canvas = await captureMapCanvas();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    copyMapBtn.textContent = 'Copied PNG!';
+  } catch (err) {
+    alert(`Could not copy image to clipboard: ${err.message}\nTry "Save Map PNG" instead.`);
+    copyMapBtn.textContent = originalText;
+  } finally {
+    copyMapBtn.disabled = false;
+    setTimeout(() => {
+      copyMapBtn.textContent = originalText;
+    }, 1600);
+  }
+});
+
+saveMapBtn.addEventListener('click', async () => {
+  const originalText = saveMapBtn.textContent;
+  saveMapBtn.disabled = true;
+  saveMapBtn.textContent = 'Saving...';
+
+  try {
+    const canvas = await captureMapCanvas();
+    const link = document.createElement('a');
+    link.download = `nexus-map-${new Date().toISOString().slice(0, 10)}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    saveMapBtn.textContent = 'Saved!';
+  } catch (err) {
+    alert(`Could not save map image: ${err.message}`);
+    saveMapBtn.textContent = originalText;
+  } finally {
+    saveMapBtn.disabled = false;
+    setTimeout(() => {
+      saveMapBtn.textContent = originalText;
+    }, 1600);
+  }
+});
+
 
 // --- Init ---
 syncColorUI('gc1');
